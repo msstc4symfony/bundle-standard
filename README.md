@@ -23,7 +23,7 @@ pin the exact tag, never `@main`: an error pushed to this repository's `main`
 would otherwise break CI in every bundle that depends on it at once.
 
 ```yaml
-uses: msstc4symfony/bundle-standard/.github/workflows/php-bundle.yml@v4.4.0
+uses: msstc4symfony/bundle-standard/.github/workflows/php-bundle.yml@v4.5.0
 ```
 
 GitHub resolves `@…` to a literal ref, not a version range, so upgrading the
@@ -55,7 +55,8 @@ The rule set applies three verification strengths, chosen per file:
 | Byte-for-byte match | `.php-cs-fixer.dist.php`, `phpstan-ci.neon`, `rector.php`, `Makefile`, `phpunit.xml.dist`, `infection.json5`, `.gitignore` | `ExactFileRule` |
 | Byte-for-byte match except the `level:` line, which must be `9`, `10` or `max` | `phpstan.dist.neon` | `PhpstanConfigRule` |
 | Key-value check | `.github/workflows/checks.yml`, `composer.json` | `ContainsRule`, `ComposerManifestRule` |
-| Existence / absence | `composer-ci.json`, `phpstan-baseline.neon`, `deptrac.yaml`, `LICENSE`, `SECURITY.md`, `README.md`, `CLAUDE.md`, `psalm.xml` | `FileExistsRule`, `FileAbsentRule` |
+| Key-value check (not under `php74`) | `composer-ci.json` requires `msstc4php/phpstan-rules` | `ContainsRule` |
+| Existence / absence | `.github/dependabot.yml`, `composer-ci.json` (`php74`), `phpstan-baseline.neon`, `deptrac.yaml`, `LICENSE`, `SECURITY.md`, `README.md`, `CLAUDE.md`, `psalm.xml` | `FileExistsRule`, `FileAbsentRule` |
 | Layout (not under `php74`) | `deptrac.yaml` (canonical layers, ruleset may only be narrowed, no `exclude_files`/`skip_violations`), `src/` (only the layer directories and `<Name>Bundle.php`; a [library](#package-kinds) has no bundle class), compiler passes only in `src/DependencyInjection/CompilerPass/` | `DeptracConfigRule`, `SourceLayoutRule`, `CompilerPassLocationRule` |
 
 Tool configuration is identical in every bundle. Bundle specifics live in the
@@ -218,7 +219,7 @@ concurrency:
 
 jobs:
   standard:
-    uses: msstc4symfony/bundle-standard/.github/workflows/php-bundle.yml@v4.4.0
+    uses: msstc4symfony/bundle-standard/.github/workflows/php-bundle.yml@v4.5.0
 ```
 
 The standard requires the `schedule` trigger: CI otherwise runs only on a push, and `composer audit` would not see an

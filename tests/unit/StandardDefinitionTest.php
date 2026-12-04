@@ -27,6 +27,8 @@ final class StandardDefinitionTest extends TestCase
 
     private const string CHECKS_HEADER = "on:\n  schedule:\n    - cron: '23 4 * * 1'\n";
 
+    private const string COMPOSER_CI = '{"require-dev": {"msstc4php/phpstan-rules": "^0.2"}}';
+
     public function testProducesOnlyRuleInstances(): void
     {
         $rules = StandardDefinition::rules(self::TEMPLATES_DIR);
@@ -240,6 +242,56 @@ final class StandardDefinitionTest extends TestCase
         }
     }
 
+    public function testRequiresThePhpstanRulesExceptUnderPhp74(): void
+    {
+        $this->createLibrary();
+        $this->write('composer-ci.json', '{"require-dev": {"phpstan/phpstan": "^2.1"}}');
+        $missing = 'composer-ci.json: is missing required settings: "msstc4php/phpstan-rules"';
+
+        try {
+            self::assertContains($missing, $this->messages(StandardDefinition::rules(self::TEMPLATES_DIR, RuntimeProfile::Php84, PackageKind::Library)));
+            self::assertNotContains($missing, $this->messages(StandardDefinition::rules(self::TEMPLATES_DIR, RuntimeProfile::Php74, PackageKind::Library)));
+
+            $this->write('composer-ci.json', self::COMPOSER_CI);
+            self::assertNotContains($missing, $this->messages(StandardDefinition::rules(self::TEMPLATES_DIR, RuntimeProfile::Php84, PackageKind::Library)));
+        } finally {
+            $this->removeBundle();
+        }
+    }
+
+    public function testRequiresTheCiManifestUnderPhp74(): void
+    {
+        $this->createLibrary();
+        unlink($this->bundleDir . '/composer-ci.json');
+
+        try {
+            self::assertContains(
+                'composer-ci.json: is required by the standard: CI installs the full optional dependency set',
+                $this->messages(StandardDefinition::rules(self::TEMPLATES_DIR, RuntimeProfile::Php74, PackageKind::Library)),
+            );
+        } finally {
+            $this->removeBundle();
+        }
+    }
+
+    public function testRequiresDependabot(): void
+    {
+        $this->createLibrary();
+        unlink($this->bundleDir . '/.github/dependabot.yml');
+
+        try {
+            foreach (RuntimeProfile::cases() as $profile) {
+                self::assertContains(
+                    '.github/dependabot.yml: is required by the standard: dependency updates must arrive as pull requests',
+                    $this->messages(StandardDefinition::rules(self::TEMPLATES_DIR, $profile, PackageKind::Library)),
+                    $profile->value,
+                );
+            }
+        } finally {
+            $this->removeBundle();
+        }
+    }
+
     public function testReportsAnUnknownPackageKind(): void
     {
         $bundleDir = sys_get_temp_dir() . '/unknown-kind-' . uniqid('', true);
@@ -318,7 +370,7 @@ final class StandardDefinitionTest extends TestCase
             'autoload-dev' => ['psr-4' => ['Msstc4Symfony\\Money\\Test\\' => 'tests/']],
             'extra' => ['bundle-standard' => ['kind' => 'library']],
         ], JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
-        foreach (['composer-ci.json' => '{}', 'phpstan-baseline.neon' => '', 'LICENSE' => 'MIT', 'SECURITY.md' => '#', 'README.md' => '#', 'CLAUDE.md' => '#'] as $file => $content) {
+        foreach (['composer-ci.json' => self::COMPOSER_CI, '.github/dependabot.yml' => "version: 2\n", 'phpstan-baseline.neon' => '', 'LICENSE' => 'MIT', 'SECURITY.md' => '#', 'README.md' => '#', 'CLAUDE.md' => '#'] as $file => $content) {
             $this->write($file, $content);
         }
 

@@ -62,12 +62,16 @@ final readonly class StandardDefinition
                 'schedule:',
                 '- cron:',
             ]),
+            new FileExistsRule('.github/dependabot.yml', 'dependency updates must arrive as pull requests'),
 
             new RuntimeProfileRule(),
             new PackageKindRule(),
             new ComposerManifestRule($profile, $kind),
 
-            new FileExistsRule('composer-ci.json', 'CI installs the full optional dependency set'),
+            $profile === RuntimeProfile::Php74
+                ? new FileExistsRule('composer-ci.json', 'CI installs the full optional dependency set')
+                // msstc4php/phpstan-rules needs PHP 8.2.
+                : new ContainsRule('composer-ci.json', ['"msstc4php/phpstan-rules"']),
             new FileExistsRule('phpstan-baseline.neon', 'baseline must be explicit, not implied'),
             new FileExistsRule('deptrac.yaml', 'layer rules are mandatory'),
             new FileExistsRule('LICENSE', 'every bundle ships MIT'),

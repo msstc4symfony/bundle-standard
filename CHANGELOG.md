@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.5.0 - 2026-12-04
+
+- Added: `composer-ci.json` must require `msstc4php/phpstan-rules` (not under `php74`: the rules need PHP 8.2). The
+  rules catch what deptrac cannot see: debug output, service locators, framework types in inner layers.
+- Added: `.github/dependabot.yml` must exist, so dependency updates, this standard's tag included, arrive as pull
+  requests that run the checks.
+- Upgrading: `COMPOSER=composer-ci.json composer require --dev msstc4php/phpstan-rules:^0.2`, copy
+  `.github/dependabot.yml` from skeleton-bundle, pin `php-bundle.yml@v4.5.0`. A keyed locator typed
+  `Psr\Container\ContainerInterface` becomes `Symfony\Contracts\Service\ServiceProviderInterface<T>`.
+
 ## 4.4.0 - 2026-11-27
 
 - Added: a `symfony-versions` entry may set `php-max`, the highest PHP of the matrix it is tested with. Symfony 5.4 is

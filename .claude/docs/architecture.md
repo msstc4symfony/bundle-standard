@@ -300,3 +300,11 @@ interface RuleInterface
   workflow `Fleet status` исключён, иначе один красный день держал бы его красным. Тест — `FleetStatusTest` с заглушкой `gh`.
   Issues включены 2026-11-27 UTC: пока красно — одна открытая issue «CI is red» с отчётом (обновляется каждым прогоном),
   зелёный прогон её закрывает; сам прогон при красном тоже падает (письмо автору правки cron).
+
+## 4.5.0 (2026-12-04 UTC)
+
+- `composer-ci.json` обязан содержать `"msstc4php/phpstan-rules"` (`ContainsRule`, кроме `php74` — там остаётся
+  `FileExistsRule`: правила требуют PHP 8.2); `.github/dependabot.yml` обязателен для всех профилей.
+- Перед релизом правила прогнаны по всему семейству: ложные срабатывания (`var_export(..., true)`, контейнер в
+  `boot()` класса бандла) сняты в phpstan-rules 0.2.1; два локатора по ключу (logic-bundle `LockMiddleware`,
+  metrics-bundle `MessengerQueueDepthReader`) переведены на `ServiceProviderInterface<T>`.
