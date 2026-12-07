@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.5.1 - 2026-12-07
+
+- Fixed: the `rector.php` templates skip `EventSubscriberToAttributeRector` (Rector 2.9.3). It rewrites event
+  subscribers to `#[AsEventListener]`, which needs the host's autoconfiguration; bundles register subscribers explicitly.
+- Upgrading: copy the `rector.php` template of the bundle's profile, pin `php-bundle.yml@v4.5.1`.
+
 ## 4.5.0 - 2026-12-04
 
 - Added: `composer-ci.json` must require `msstc4php/phpstan-rules` (not under `php74`: the rules need PHP 8.2). The

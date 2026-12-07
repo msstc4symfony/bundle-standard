@@ -308,3 +308,11 @@ interface RuleInterface
 - Перед релизом правила прогнаны по всему семейству: ложные срабатывания (`var_export(..., true)`, контейнер в
   `boot()` класса бандла) сняты в phpstan-rules 0.2.1; два локатора по ключу (logic-bundle `LockMiddleware`,
   metrics-bundle `MessengerQueueDepthReader`) переведены на `ServiceProviderInterface<T>`.
+
+## 4.5.1 (2026-12-07 UTC)
+
+- Шаблоны `rector.php` пропускают `EventSubscriberToAttributeRector` (появился в Rector 2.9.3): он переписывает
+  подписчики на `#[AsEventListener]`, а бандлы регистрируют их явно, без autoconfigure хоста. Пропуск под
+  `class_exists`, т.к. в замороженных lock-файлах бывает Rector < 2.9.3.
+- Rector 2.9.3 также предупреждает об устаревших `withPreparedSets(instanceOf:, earlyReturn:)` и о пропуске
+  `NewlineAfterStatementRector`; их не убрали, пока sql-labeller держит Rector 2.7.0 (на нём они ещё действуют).
