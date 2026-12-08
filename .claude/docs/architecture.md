@@ -324,4 +324,5 @@ interface RuleInterface
   `class_exists`. Всё семейство на Rector 2.9.4 (sql-labeller ждал 2.9.4: в 2.9.3 регистронезависимый `RenameClassRector`
   ломал `SQLitePlatform`).
 - `php-bundle.yml`: checkout v7, cache v6, upload-artifact v7. У bundle-standard появился свой `.github/dependabot.yml`
-  (github-actions и composer), чтобы новые мажоры actions приходили сюда, а не в каждый пакет.
+  (только github-actions: composer там не резолвится из-за `roave/security-advisories: dev-latest`), чтобы новые
+  мажоры actions приходили сюда, а не в каждый пакет.

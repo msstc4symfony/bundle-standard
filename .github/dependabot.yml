@@ -2,6 +2,8 @@ version: 2
 updates:
   # Actions here run in every family package through php-bundle.yml, so a new major
   # lands in the standard first and the packages pick it up with the next tag.
+  # No composer entry: composer.json requires roave/security-advisories dev-latest,
+  # which Dependabot cannot resolve, and CI installs the latest tools anyway.
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -17,17 +19,3 @@ updates:
       prefix: ci
       include: scope
 
-  - package-ecosystem: composer
-    directory: /
-    schedule:
-      interval: weekly
-      day: monday
-      time: "07:00"
-      timezone: Etc/UTC
-    open-pull-requests-limit: 5
-    labels:
-      - dependencies
-      - php
-    commit-message:
-      prefix: composer
-      include: scope
