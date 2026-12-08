@@ -23,7 +23,7 @@ pin the exact tag, never `@main`: an error pushed to this repository's `main`
 would otherwise break CI in every bundle that depends on it at once.
 
 ```yaml
-uses: msstc4symfony/bundle-standard/.github/workflows/php-bundle.yml@v4.5.1
+uses: msstc4symfony/bundle-standard/.github/workflows/php-bundle.yml@v4.5.2
 ```
 
 GitHub resolves `@…` to a literal ref, not a version range, so upgrading the
@@ -219,7 +219,7 @@ concurrency:
 
 jobs:
   standard:
-    uses: msstc4symfony/bundle-standard/.github/workflows/php-bundle.yml@v4.5.1
+    uses: msstc4symfony/bundle-standard/.github/workflows/php-bundle.yml@v4.5.2
 ```
 
 The standard requires the `schedule` trigger: CI otherwise runs only on a push, and `composer audit` would not see an

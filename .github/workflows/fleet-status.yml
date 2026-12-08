@@ -20,7 +20,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       TITLE: CI is red
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Latest CI run of every repository
         id: report
         run: |

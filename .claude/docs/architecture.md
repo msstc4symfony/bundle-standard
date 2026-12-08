@@ -316,3 +316,12 @@ interface RuleInterface
   `class_exists`, т.к. в замороженных lock-файлах бывает Rector < 2.9.3.
 - Rector 2.9.3 также предупреждает об устаревших `withPreparedSets(instanceOf:, earlyReturn:)` и о пропуске
   `NewlineAfterStatementRector`; их не убрали, пока sql-labeller держит Rector 2.7.0 (на нём они ещё действуют).
+
+## 4.5.2 (2026-12-08 UTC)
+
+- Шаблоны `rector.php` требуют Rector ≥ 2.9.3: убраны устаревшие `instanceOf`/`earlyReturn` и пропуски
+  `NewlineAfterStatementRector`/`PostIncDecToPreIncDecRector`, `EventSubscriberToAttributeRector` пропускается без
+  `class_exists`. Всё семейство на Rector 2.9.4 (sql-labeller ждал 2.9.4: в 2.9.3 регистронезависимый `RenameClassRector`
+  ломал `SQLitePlatform`).
+- `php-bundle.yml`: checkout v7, cache v6, upload-artifact v7. У bundle-standard появился свой `.github/dependabot.yml`
+  (github-actions и composer), чтобы новые мажоры actions приходили сюда, а не в каждый пакет.

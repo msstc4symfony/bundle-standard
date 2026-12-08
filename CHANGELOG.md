@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.5.2 - 2026-12-08
+
+- Changed: the `rector.php` templates need Rector 2.9.3 or newer. They drop `withPreparedSets(instanceOf:, earlyReturn:)`
+  (deprecated, the rules moved to `codeQuality` and `codingStyle`) and the skips of `NewlineAfterStatementRector`
+  and `PostIncDecToPreIncDecRector`, and skip `EventSubscriberToAttributeRector` unconditionally.
+- Changed: `php-bundle.yml` runs `actions/checkout@v7`, `actions/cache@v6` and `actions/upload-artifact@v7`.
+- Upgrading: `COMPOSER=composer-ci.json composer update 'phpstan/*' rector/rector -W` if the lock holds Rector below
+  2.9.3 (2.9.4 fixes the case-only class rename of 2.9.3), copy the `rector.php` template, pin `php-bundle.yml@v4.5.2`.
+
 ## 4.5.1 - 2026-12-07
 
 - Fixed: the `rector.php` templates skip `EventSubscriberToAttributeRector` (Rector 2.9.3). It rewrites event

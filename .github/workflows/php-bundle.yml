@@ -71,14 +71,14 @@ jobs:
     name: Standard compliance
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           path: bundle
 
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           repository: msstc4symfony/bundle-standard
-          ref: v4.5.1
+          ref: v4.5.2
           path: standard
 
       - uses: shivammathur/setup-php@v2
@@ -105,7 +105,7 @@ jobs:
     outputs:
       vendor-cache-key: ${{ steps.cache-key.outputs.value }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -121,7 +121,7 @@ jobs:
         run: echo "value=vendor-${{ runner.os }}-php${{ env.PRIMARY_PHP }}-$(date -u +%G-%V)-${{ hashFiles('composer-ci.json', 'composer-ci.lock') }}" >> "$GITHUB_OUTPUT"
 
       - id: vendor-cache
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: vendor
           key: ${{ steps.cache-key.outputs.value }}
@@ -134,7 +134,7 @@ jobs:
     needs: setup
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -142,7 +142,7 @@ jobs:
           coverage: none
           tools: composer:v2
 
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: vendor
           key: ${{ needs.setup.outputs.vendor-cache-key }}
@@ -154,7 +154,7 @@ jobs:
     needs: setup
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -164,12 +164,12 @@ jobs:
           coverage: none
           tools: composer:v2
 
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: vendor
           key: ${{ needs.setup.outputs.vendor-cache-key }}
 
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: /tmp/phpstan
           key: phpstan-${{ hashFiles('composer-ci.lock', 'phpstan*.neon') }}
@@ -183,7 +183,7 @@ jobs:
     needs: setup
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -192,12 +192,12 @@ jobs:
           coverage: none
           tools: composer:v2
 
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: vendor
           key: ${{ needs.setup.outputs.vendor-cache-key }}
 
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: .php-cs-fixer.cache
           key: cs-fixer-${{ hashFiles('.php-cs-fixer.dist.php', 'composer-ci.lock') }}
@@ -209,7 +209,7 @@ jobs:
     needs: setup
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -218,12 +218,12 @@ jobs:
           coverage: none
           tools: composer:v2
 
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: vendor
           key: ${{ needs.setup.outputs.vendor-cache-key }}
 
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: /tmp/rector
           key: rector-${{ hashFiles('rector.php', 'composer-ci.lock') }}
@@ -236,7 +236,7 @@ jobs:
     if: inputs.run-deptrac
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -245,7 +245,7 @@ jobs:
           coverage: none
           tools: composer:v2
 
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: vendor
           key: ${{ needs.setup.outputs.vendor-cache-key }}
@@ -257,7 +257,7 @@ jobs:
     needs: setup
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -265,7 +265,7 @@ jobs:
           coverage: none
           tools: composer:v2
 
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: vendor
           key: ${{ needs.setup.outputs.vendor-cache-key }}
@@ -280,7 +280,7 @@ jobs:
     outputs:
       include: ${{ steps.cells.outputs.include }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           sparse-checkout: composer.json
           sparse-checkout-cone-mode: false
@@ -337,7 +337,7 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.matrix.outputs.include) }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -347,7 +347,7 @@ jobs:
           coverage: none
           tools: composer:v2
 
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: vendor
           key: vendor-${{ runner.os }}-php${{ matrix.php }}-symfony${{ matrix.symfony.label }}-${{ matrix.dependencies }}-${{ hashFiles('composer-ci.json') }}
@@ -463,7 +463,7 @@ jobs:
     env:
       ELASTICSEARCH_URL: http://localhost:9200
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ env.PRIMARY_PHP }}
@@ -490,7 +490,7 @@ jobs:
     env:
       COMPOSER: composer.json
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       # The PHP the package must run on, from its runtime profile (src/RuntimeProfile.php::minimalPhp()).
       - id: runtime
@@ -531,7 +531,7 @@ jobs:
     if: inputs.run-bc-check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0  # Roave BC check needs git history + tags
 
@@ -543,7 +543,7 @@ jobs:
           coverage: none
           tools: composer:v2
 
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: vendor
           key: ${{ needs.setup.outputs.vendor-cache-key }}
@@ -594,7 +594,7 @@ jobs:
     if: ${{ inputs.run-infection && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -604,7 +604,7 @@ jobs:
           coverage: xdebug
           tools: composer:v2
 
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: vendor
           key: ${{ needs.setup.outputs.vendor-cache-key }}
@@ -615,7 +615,7 @@ jobs:
           --ignore-msi-with-no-mutations
 
       - if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: infection-report
           path: var/infection/
