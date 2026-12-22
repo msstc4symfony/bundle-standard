@@ -340,3 +340,11 @@ interface RuleInterface
   HEAD — 8.2.2), разница 8.1 → 8.2 ложных поломок не даёт.
 - `NotContainsRule` (missing file → без нарушения): `composer-ci.json` не должен содержать
   `"roave/backward-compatibility-check"` во всех профилях. Ячейки PHPUnit и Elasticsearch roave больше не удаляют.
+
+### Переход на 4.6.0: ложный BC-провал при незакоммиченном локе (2026-12-22 UTC)
+
+Roave ставит базовый тег из его собственного `composer-ci.json`/лока. Если `composer-ci.lock` не в git
+(dto-generator-bridge), база резолвится заново по манифесту тега — а в манифесте тега до 4.6.0 ещё стоит
+`roave/backward-compatibility-check` с `symfony/console ^7`, то есть Symfony 7.4, а HEAD уже на 8.x. Отсюда ложные
+«removed» у унаследованных методов Symfony (`Command::getDefaultName()`). Проходит само после первого тега, сделанного
+поверх 4.6.0 (у бриджа — v1.10.2). У бандлов с закоммиченным локом базой служит лок тега, проблемы нет.
