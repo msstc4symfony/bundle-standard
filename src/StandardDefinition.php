@@ -11,6 +11,7 @@ use Msstc4Symfony\BundleStandard\Rule\DeptracConfigRule;
 use Msstc4Symfony\BundleStandard\Rule\ExactFileRule;
 use Msstc4Symfony\BundleStandard\Rule\FileAbsentRule;
 use Msstc4Symfony\BundleStandard\Rule\FileExistsRule;
+use Msstc4Symfony\BundleStandard\Rule\NotContainsRule;
 use Msstc4Symfony\BundleStandard\Rule\PackageKindRule;
 use Msstc4Symfony\BundleStandard\Rule\PhpstanConfigRule;
 use Msstc4Symfony\BundleStandard\Rule\RuleInterface;
@@ -72,6 +73,11 @@ final readonly class StandardDefinition
                 ? new FileExistsRule('composer-ci.json', 'CI installs the full optional dependency set')
                 // msstc4php/phpstan-rules needs PHP 8.2.
                 : new ContainsRule('composer-ci.json', ['"msstc4php/phpstan-rules"']),
+            new NotContainsRule(
+                'composer-ci.json',
+                ['"roave/backward-compatibility-check"'],
+                'php-bundle.yml installs it apart; its symfony/console ^7 would pin the CI lock to Symfony 7',
+            ),
             new FileExistsRule('phpstan-baseline.neon', 'baseline must be explicit, not implied'),
             new FileExistsRule('deptrac.yaml', 'layer rules are mandatory'),
             new FileExistsRule('LICENSE', 'every bundle ships MIT'),

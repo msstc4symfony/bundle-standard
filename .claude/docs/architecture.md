@@ -174,12 +174,12 @@ interface RuleInterface
   иначе падает на пустой матрице без объяснения). С v4.0.0 Codecov нет: ни входов `slug`/`run-codecov`, ни секрета, ни
   ключа `codecov` в `symfony-versions` (лишний ключ jq просто игнорирует); PHPUnit-ячейки без xdebug и без clover/junit. Скрипт исполняется в `PhpunitMatrixTest` (нужен `jq`). `phpunit`
   берёт только `include: fromJSON(needs.matrix.outputs.include)`. Имена ячеек не изменились (required
-  checks). Отключается `run-prefer-lowest: false`. Ячейки удаляют из `composer-ci.json` roave BC,
-  deptrac и Infection (0.32 требует PHP 8.3) — те работают в своих job на 8.4.
+  checks). Отключается `run-prefer-lowest: false`. Ячейки удаляют из `composer-ci.json` deptrac и
+  Infection (0.32 требует PHP 8.3) — те работают в своих job на 8.4.
 - Elasticsearch (с `v1.1.0`): вход `elasticsearch` — JSON `list<{elastica, image}>`, по умолчанию `[]`.
   Job `elasticsearch` (`if: inputs.elasticsearch != '[]'`) — матрица по списку на `PRIMARY_PHP`:
   сервис ES из `matrix.target.image` (single-node, security off, порт 9200), из `composer-ci.json`
-  убираются `roave/backward-compatibility-check` и `deptrac/deptrac` (они ограничивают зависимости),
+  убирается `deptrac/deptrac` (ограничивает зависимости),
   затем `composer require --dev ruflin/elastica:<constraint>`, `vendor/bin/phpunit --group elasticsearch`
   с `ELASTICSEARCH_URL=http://localhost:9200`. Бандлы без входа job не затрагивает (пропускается).
 - `standard-check` чекаутит bundle-standard по `ref:`, равному тегу релиза;
@@ -326,3 +326,17 @@ interface RuleInterface
 - `php-bundle.yml`: checkout v7, cache v6, upload-artifact v7. У bundle-standard появился свой `.github/dependabot.yml`
   (только github-actions: composer там не резолвится из-за `roave/security-advisories: dev-latest`), чтобы новые
   мажоры actions приходили сюда, а не в каждый пакет.
+
+## 4.6.0 (2026-12-22 UTC)
+
+- Roave BC check ставится в `$RUNNER_TEMP/roave-bc-check` (`COMPOSER=composer.json composer require --working-dir=…`),
+  `mkdir -p` обязателен (Composer не создаёт `--working-dir`); путь уходит в `$GITHUB_ENV` как `ROAVE_BC_CHECK`.
+  Кэш `vendor/` бандла этому job не нужен, `needs: setup` снят; кэшируется каталог `composer config --global cache-files-dir`
+  с ключом на `github.run_id` (запись кэша не перезаписывается — так каждый прогон дописывает новые пакеты; читается по `restore-keys`). Причина: roave 8.27 требует
+  `symfony/console ^7.4.11`, а `framework-bundle` 8.1.14+/8.2 конфликтует с console < 8.1.2 / < 8.2 — в `composer-ci.json`
+  roave прибивал весь CI-lock к Symfony 7.4.27, и BC check сравнивал тег на 8.1 с HEAD на 7.4 (ложные «удалённые
+  предки» `AbstractBundle`, сменившиеся return types `boot()`/`shutdown()`/`registerCommands()`).
+- Проверено до раскатки (logger-bundle, локально в `php:8.4-cli`): roave ставит каждую сторону из её lock (тег — 8.1.12,
+  HEAD — 8.2.2), разница 8.1 → 8.2 ложных поломок не даёт.
+- `NotContainsRule` (missing file → без нарушения): `composer-ci.json` не должен содержать
+  `"roave/backward-compatibility-check"` во всех профилях. Ячейки PHPUnit и Elasticsearch roave больше не удаляют.

@@ -78,7 +78,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: msstc4symfony/bundle-standard
-          ref: v4.5.2
+          ref: v4.6.0
           path: standard
 
       - uses: shivammathur/setup-php@v2
@@ -355,13 +355,11 @@ jobs:
             vendor-${{ runner.os }}-php${{ matrix.php }}-symfony${{ matrix.symfony.label }}-${{ matrix.dependencies }}-
 
       - name: Drop tools incompatible with the matrix Symfony version
-        # roave/backward-compatibility-check requires symfony/console ^7.4.4 (blocks Symfony 6.4).
         # deptrac/deptrac requires symfony/console ^6.4 || ^7.4 || ^8.0 (blocks Symfony 7.0-7.3).
         # infection/infection 0.32 needs PHP 8.3 and blocks the PHP 8.2 cells.
-        # All three run in their own dedicated jobs, never under phpunit — drop before resolve.
+        # Both run in their own dedicated jobs, never under phpunit — drop before resolve.
         run: |
           composer remove --dev --no-update --no-interaction \
-            roave/backward-compatibility-check \
             deptrac/deptrac \
             infection/infection || true
 
@@ -475,7 +473,7 @@ jobs:
         env:
           ELASTICA: ${{ matrix.target.elastica }}
         run: |
-          composer remove --dev --no-update --no-interaction roave/backward-compatibility-check deptrac/deptrac || true
+          composer remove --dev --no-update --no-interaction deptrac/deptrac || true
           composer require --dev --no-update --no-interaction "ruflin/elastica:${ELASTICA}"
           composer update --prefer-dist --no-progress --no-interaction
       - run: vendor/bin/phpunit --group elasticsearch
@@ -527,7 +525,7 @@ jobs:
 
   bc-check:
     name: BC check (Roave)
-    needs: setup
+    # No `needs: setup`: the job uses neither its vendor cache nor its outputs.
     if: inputs.run-bc-check
     runs-on: ubuntu-latest
     steps:
@@ -543,10 +541,28 @@ jobs:
           coverage: none
           tools: composer:v2
 
+      # Not in composer-ci.json: its symfony/console ^7 would pin the CI lock to Symfony 7 (framework-bundle 8.1.14+
+      # conflicts with console 7). The tool installs both sides itself; only the package cache is restored.
+      - name: Locate the Composer package cache
+        id: composer-cache
+        run: echo "dir=$(composer config --global cache-files-dir)" >> "${GITHUB_OUTPUT}"
+
+      # run_id in the key: a cache entry is never overwritten, so each run saves what it newly downloaded.
       - uses: actions/cache@v6
         with:
-          path: vendor
-          key: ${{ needs.setup.outputs.vendor-cache-key }}
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-files-bc-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            composer-files-bc-${{ runner.os }}-
+
+      - name: Install Roave BC check
+        env:
+          COMPOSER: composer.json
+        run: |
+          dir="${RUNNER_TEMP}/roave-bc-check"
+          mkdir -p "${dir}"
+          composer require --working-dir="${dir}" --no-interaction --no-progress roave/backward-compatibility-check:^8.20
+          echo "ROAVE_BC_CHECK=${dir}/vendor/bin/roave-backward-compatibility-check" >> "${GITHUB_ENV}"
 
       # BC-check installs deps for both `from` (latest tag) and `to` (HEAD) in temp dirs.
       # Classes that implement optional-library interfaces only reflect when those libraries
@@ -586,7 +602,7 @@ jobs:
             export COMPOSER=composer.json
           fi
           echo "Comparing against ${base} using ${COMPOSER}"
-          vendor/bin/roave-backward-compatibility-check --from="${base}" --install-development-dependencies --format=github-actions --no-interaction
+          "${ROAVE_BC_CHECK}" --from="${base}" --install-development-dependencies --format=github-actions --no-interaction
 
   infection:
     name: Infection (mutation testing)

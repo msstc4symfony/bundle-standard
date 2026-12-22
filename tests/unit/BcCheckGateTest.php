@@ -184,7 +184,13 @@ final class BcCheckGateTest extends TestCase
             [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
             $pipes,
             $this->repository,
-            ['PATH' => self::path(), 'GITHUB_REF_NAME' => $refName, 'GITHUB_BASE_REF' => $baseRef, 'GITHUB_REF_TYPE' => $refType],
+            [
+                'PATH' => self::path(),
+                'GITHUB_REF_NAME' => $refName,
+                'GITHUB_BASE_REF' => $baseRef,
+                'GITHUB_REF_TYPE' => $refType,
+                'ROAVE_BC_CHECK' => $this->repository . '/vendor/bin/roave-backward-compatibility-check',
+            ],
         );
         self::assertIsResource($process);
 

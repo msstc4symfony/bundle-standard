@@ -23,7 +23,7 @@ pin the exact tag, never `@main`: an error pushed to this repository's `main`
 would otherwise break CI in every bundle that depends on it at once.
 
 ```yaml
-uses: msstc4symfony/bundle-standard/.github/workflows/php-bundle.yml@v4.5.2
+uses: msstc4symfony/bundle-standard/.github/workflows/php-bundle.yml@v4.6.0
 ```
 
 GitHub resolves `@…` to a literal ref, not a version range, so upgrading the
@@ -56,6 +56,7 @@ The rule set applies three verification strengths, chosen per file:
 | Byte-for-byte match except the `level:` line, which must be `9`, `10` or `max` | `phpstan.dist.neon` | `PhpstanConfigRule` |
 | Key-value check | `.github/workflows/checks.yml`, `composer.json` | `ContainsRule`, `ComposerManifestRule` |
 | Key-value check (not under `php74`) | `composer-ci.json` requires `msstc4php/phpstan-rules` | `ContainsRule` |
+| Forbidden content | `composer-ci.json` must not mention `roave/backward-compatibility-check` anywhere (the workflow installs it apart) | `NotContainsRule` |
 | Existence / absence | `.github/dependabot.yml`, `composer-ci.json` (`php74`), `phpstan-baseline.neon`, `deptrac.yaml`, `LICENSE`, `SECURITY.md`, `README.md`, `CLAUDE.md`, `psalm.xml` | `FileExistsRule`, `FileAbsentRule` |
 | Layout (not under `php74`) | `deptrac.yaml` (canonical layers, ruleset may only be narrowed, no `exclude_files`/`skip_violations`), `src/` (only the layer directories and `<Name>Bundle.php`; a [library](#package-kinds) has no bundle class), compiler passes only in `src/DependencyInjection/CompilerPass/` | `DeptracConfigRule`, `SourceLayoutRule`, `CompilerPassLocationRule` |
 
@@ -219,7 +220,7 @@ concurrency:
 
 jobs:
   standard:
-    uses: msstc4symfony/bundle-standard/.github/workflows/php-bundle.yml@v4.5.2
+    uses: msstc4symfony/bundle-standard/.github/workflows/php-bundle.yml@v4.6.0
 ```
 
 The standard requires the `schedule` trigger: CI otherwise runs only on a push, and `composer audit` would not see an
@@ -265,7 +266,7 @@ the Symfony entry's `php`: set it to the lowest PHP that Symfony line installs o
 so the default matrix has no Symfony 8 cell on PHP 8.2 or 8.3. Give `php-versions` as strings: a JSON number
 loses trailing zeros (`8.10` reads as `8.1`). When no pair remains the job fails with an error instead of
 starting an empty matrix. Each cell runs PHPUnit without a coverage driver (Infection collects its own coverage)
-and removes Roave BC check, DEPTRAC and Infection from the CI manifest before resolving: they run in their own jobs on PHP 8.4, and Infection 0.32 does not install on PHP 8.2.
+and removes DEPTRAC and Infection from the CI manifest before resolving: they run in their own jobs on PHP 8.4, and Infection 0.32 does not install on PHP 8.2.
 
 **PHPStan per Symfony version.** The `PHPStan` job analyses the install of the `setup` job, which is cached by
 the CI manifest: it sees one Symfony version, and the dependency releases of the day the cache was filled. With
@@ -273,7 +274,7 @@ the CI manifest: it sees one Symfony version, and the dependency releases of the
 `phpstan analyse -c phpstan-ci.neon` against the dependencies it has just resolved, after the PHPUnit run, so
 API that differs between Symfony versions and newer dependency releases fail the build in that cell. A finding
 for one version only goes into `phpstan-baseline.neon`: `phpstan-ci.neon` does not report its pattern as
-unmatched on the others. The cell has removed Roave BC check, DEPTRAC and Infection before resolving, so a
+unmatched on the others. The cell has removed DEPTRAC and Infection before resolving, so a
 reference to their classes is a `class.notFound` here only; it goes into the baseline too. The `matrix` job
 warns for an entry with no PHP 8.4 cell, which PHPStan skips.
 
@@ -291,7 +292,11 @@ Infection runs on pushes to `main` only, so a pull request that lowers the score
 after the merge; run `make infection` locally before merging changes to `src/`.
 
 **BC check and new majors.** The Roave check compares `HEAD` with the latest stable tag (pre-release
-tags are not a baseline) and fails the build on any backward-incompatible change. It is skipped, with
+tags are not a baseline) and fails the build on any backward-incompatible change. The job installs
+`roave/backward-compatibility-check` in a directory of its own, never from the bundle's manifests: the tool
+requires `symfony/console` ^7, and `symfony/framework-bundle` 8.1.14+ conflicts with console 7, so in
+`composer-ci.json` it would pin the whole CI lock to Symfony 7. The tool then installs each side from its own
+lock (the tag's and `HEAD`'s `composer-ci.lock`). It is skipped, with
 a notice, only while a new major is being prepared:
 
 - the pushed branch, or the target branch of a pull request, is named exactly after a major above the

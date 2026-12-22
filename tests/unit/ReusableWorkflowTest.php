@@ -224,10 +224,63 @@ final class ReusableWorkflowTest extends TestCase
 
     public function testPhpunitCellsDropToolsThatNeedANewerPhp(): void
     {
-        $drop = self::workflowStepRun('phpunit', 'roave/backward-compatibility-check');
+        $drop = self::workflowStepRun('phpunit', 'infection/infection');
 
-        self::assertStringContainsString('infection/infection', $drop);
         self::assertStringContainsString('deptrac/deptrac', $drop);
+        self::assertStringNotContainsString('roave/backward-compatibility-check', $drop);
+    }
+
+    public function testTheElasticsearchJobLeavesTheBcCheckAlone(): void
+    {
+        $drop = self::workflowStepRun('elasticsearch', 'composer remove');
+
+        self::assertStringContainsString('deptrac/deptrac', $drop);
+        self::assertStringNotContainsString('roave/backward-compatibility-check', $drop);
+    }
+
+    public function testTheBcCheckRunsTheToolInstalledApartFromTheBundle(): void
+    {
+        self::assertArrayNotHasKey('needs', self::workflowMap('jobs', 'bc-check'));
+
+        $install = null;
+        $gate = null;
+        $cache = null;
+        foreach (self::workflowMap('jobs', 'bc-check', 'steps') as $step) {
+            if (is_array($step) && ($step['uses'] ?? null) === 'actions/cache@v6') {
+                $cache = $step;
+            }
+            if (is_array($step) && ($step['name'] ?? null) === 'Install Roave BC check') {
+                $install = $step;
+            }
+            if (is_array($step) && ($step['name'] ?? null) === 'Roave BC check') {
+                $gate = $step;
+            }
+        }
+
+        self::assertIsArray($cache);
+        self::assertSame(
+            [
+                'path' => '${{ steps.composer-cache.outputs.dir }}',
+                'key' => 'composer-files-bc-${{ runner.os }}-${{ github.run_id }}',
+                'restore-keys' => "composer-files-bc-\${{ runner.os }}-\n",
+            ],
+            $cache['with'] ?? null,
+        );
+
+        self::assertIsArray($install);
+        self::assertSame(['COMPOSER' => 'composer.json'], $install['env'] ?? null);
+        self::assertIsString($install['run'] ?? null);
+        self::assertStringContainsString('mkdir -p "${dir}"', $install['run']);
+        self::assertStringContainsString('composer require --working-dir="${dir}"', $install['run']);
+        self::assertStringContainsString(
+            'echo "ROAVE_BC_CHECK=${dir}/vendor/bin/roave-backward-compatibility-check" >> "${GITHUB_ENV}"',
+            $install['run'],
+        );
+
+        self::assertIsArray($gate);
+        self::assertIsString($gate['run'] ?? null);
+        self::assertStringContainsString('"${ROAVE_BC_CHECK}" --from=', $gate['run']);
+        self::assertStringNotContainsString('vendor/bin/roave', $gate['run']);
     }
 
     public function testMinimalJobRunsOnThePhpOfTheDeclaredRuntimeProfile(): void

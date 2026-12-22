@@ -325,6 +325,29 @@ final class StandardDefinitionTest extends TestCase
         }
     }
 
+    public function testRejectsTheBcCheckInTheCiManifestInEveryProfile(): void
+    {
+        $this->createBundle();
+        $this->write(
+            'composer-ci.json',
+            '{"require-dev": {"msstc4php/phpstan-rules": "^0.2", "roave/backward-compatibility-check": "^8.20"}}',
+        );
+
+        $prefix = 'composer-ci.json: must not contain "roave/backward-compatibility-check"';
+
+        try {
+            foreach (RuntimeProfile::cases() as $profile) {
+                $bcViolations = array_filter(
+                    $this->messages(StandardDefinition::rules(self::TEMPLATES_DIR, $profile)),
+                    static fn (string $message): bool => str_starts_with($message, $prefix),
+                );
+                self::assertCount(1, $bcViolations, $profile->name);
+            }
+        } finally {
+            $this->removeBundle();
+        }
+    }
+
     public function testAcceptsTheReferenceBundle(): void
     {
         $reference = __DIR__ . '/../../../skeleton-bundle';

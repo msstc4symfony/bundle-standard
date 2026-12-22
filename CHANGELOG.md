@@ -1,5 +1,20 @@
 # Changelog
 
+## 4.6.0 - 2026-12-22
+
+- Changed: the `bc-check` job installs `roave/backward-compatibility-check` in a directory of its own
+  (`$RUNNER_TEMP/roave-bc-check`, Composer package cache restored), no longer restores the bundle's `vendor/` and no
+  longer waits for the `setup` job. The tool requires `symfony/console`
+  ^7, and `symfony/framework-bundle` 8.1.14+ conflicts with console 7: as a dev dependency of `composer-ci.json` it
+  pinned the CI lock of every bundle with FrameworkBundle to Symfony 7.4, and the check then compared a Symfony 8 tag
+  with a Symfony 7 `HEAD` (false breaks in Symfony's own bundle class hierarchy).
+- Added: `composer-ci.json` must not mention `roave/backward-compatibility-check` at all (`NotContainsRule`).
+- Changed: the PHPUnit cells and the Elasticsearch job no longer remove the tool from the CI manifest.
+- Upgrading: `COMPOSER=composer-ci.json composer remove --dev --no-update roave/backward-compatibility-check`, then
+  `COMPOSER=composer-ci.json composer update` on PHP 8.4, pin `php-bundle.yml@v4.6.0`. Run the check locally from a
+  separate install: `mkdir -p /tmp/roave-bc-check && composer require --working-dir=/tmp/roave-bc-check
+  roave/backward-compatibility-check:^8.20` (Composer does not create the working directory).
+
 ## 4.5.2 - 2026-12-08
 
 - Changed: the `rector.php` templates need Rector 2.9.3 or newer. They drop `withPreparedSets(instanceOf:, earlyReturn:)`
